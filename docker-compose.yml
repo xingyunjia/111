@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: guoyang-backend
+    ports:
+      - "8092:8092"
+    environment:
+      - APP_ENV=${APP_ENV:-production}
+      - DB_DRIVER=${DB_DRIVER:-sqlite}
+      - DB_PATH=/app/guoyang.db
+      - PORT=${PORT:-8092}
+      - USE_LOCAL_STORAGE=${USE_LOCAL_STORAGE:-true}
+      - LOCAL_STORAGE_PATH=/app/uploads
+      - REDIS_ADDR=redis:6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-c7936e3496c64b278ae94fed102a767b6ab293c9cb394b02b808e3c5410f8284}
+      - JWT_SECRET=${JWT_SECRET:-guoyang-jwt-secret-key-2026}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - ARK_API_KEY=${ARK_API_KEY:-}
+      - DASHSCOPE_API_KEY=${DASHSCOPE_API_KEY:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173,http://localhost:5174,http://localhost:5175}
+      - INSPIRATION_AUTO_APPROVE=${INSPIRATION_AUTO_APPROVE:-false}
+      - HTTP_PROXY=${HTTP_PROXY:-}
+    volumes:
+      - guoyang-db:/app
+      - guoyang-uploads:/app/uploads
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8092/health/live"]
+      interval: 30s
+      timeout: 10s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - guoyang-network
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: guoyang-redis
+    ports:
+      - "6379:6379"
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+    command: redis-server --appendonly yes ${REDIS_PASSWORD:+--requirepass ${REDIS_PASSWORD}}
+    volumes:
+      - guoyang-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - guoyang-network
+
+volumes:
+  guoyang-db:
+    driver: local
+  guoyang-uploads:
+    driver: local
+  guoyang-redis:
+    driver: local
+
+networks:
+  guoyang-network:
+    driver: bridge

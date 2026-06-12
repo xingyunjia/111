@@ -1,0 +1,1571 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "AI图片/视频生成服务 API 文档",
+    "version": "1.0.0",
+    "title": "AI Generation API",
+    "contact": {
+      "email": "support@example.com"
+    }
+  },
+  "host": "localhost:8092",
+  "basePath": "/api",
+  "tags": [
+    {
+      "name": "Health",
+      "description": "健康检查接口"
+    },
+    {
+      "name": "Auth",
+      "description": "用户认证接口"
+    },
+    {
+      "name": "Models",
+      "description": "模型管理接口"
+    },
+    {
+      "name": "User",
+      "description": "用户管理接口"
+    },
+    {
+      "name": "Generate",
+      "description": "生成接口"
+    },
+    {
+      "name": "Sync",
+      "description": "模型同步接口"
+    },
+    {
+      "name": "Inspiration",
+      "description": "灵感分享接口"
+    },
+    {
+      "name": "Generation",
+      "description": "生成历史接口"
+    },
+    {
+      "name": "Admin",
+      "description": "管理员接口"
+    }
+  ],
+  "schemes": ["http"],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "健康检查",
+        "description": "返回服务健康状态和系统信息",
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/HealthStatus"
+            }
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "存活检查",
+        "description": "简单的存活检查，返回OK",
+        "produces": ["text/plain"],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    },
+    "/models": {
+      "get": {
+        "tags": ["Models"],
+        "summary": "获取模型列表",
+        "description": "获取所有可用的AI模型列表",
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/ModelListResponse"
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "用户注册",
+        "description": "创建新用户账户",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "注册信息",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RegisterRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/RegisterResponse"
+            }
+          },
+          "409": {
+            "description": "邮箱已存在",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "用户登录",
+        "description": "使用邮箱和密码登录",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "登录信息",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LoginRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/LoginResponse"
+            }
+          },
+          "401": {
+            "description": "认证失败",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/auth/send-code": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "发送验证码",
+        "description": "发送邮箱验证码",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "邮箱信息",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SendCodeRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "重置密码",
+        "description": "使用验证码重置密码",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "重置信息",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ResetPasswordRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    },
+    "/user/me": {
+      "get": {
+        "tags": ["User"],
+        "summary": "获取当前用户信息",
+        "description": "获取当前登录用户的详细信息",
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/UserResponse"
+            }
+          },
+          "401": {
+            "description": "未登录",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/user/redeem": {
+      "post": {
+        "tags": ["User"],
+        "summary": "兑换激活码",
+        "description": "使用激活码兑换积分",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "兑换信息",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RedeemRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    },
+    "/user/daily-checkin": {
+      "post": {
+        "tags": ["User"],
+        "summary": "每日签到",
+        "description": "用户每日签到获取积分",
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    },
+    "/user/notifications": {
+      "get": {
+        "tags": ["User"],
+        "summary": "获取通知列表",
+        "description": "获取用户通知列表",
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/NotificationListResponse"
+            }
+          }
+        }
+      }
+    },
+    "/user/notifications/read-all": {
+      "post": {
+        "tags": ["User"],
+        "summary": "标记所有通知为已读",
+        "description": "将所有通知标记为已读",
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    },
+    "/generate": {
+      "post": {
+        "tags": ["Generate"],
+        "summary": "统一生成接口",
+        "description": "生成图片或视频",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "生成参数",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/GenerateRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/GenerateResponse"
+            }
+          },
+          "402": {
+            "description": "积分不足",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/prompt/optimize": {
+      "post": {
+        "tags": ["Generate"],
+        "summary": "优化提示词",
+        "description": "优化生成提示词",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "提示词",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/OptimizePromptRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/OptimizePromptResponse"
+            }
+          }
+        }
+      }
+    },
+    "/tools/reverse-prompt": {
+      "post": {
+        "tags": ["Generate"],
+        "summary": "反向提示词",
+        "description": "从图片提取提示词",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "图片信息",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ReversePromptRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/ReversePromptResponse"
+            }
+          }
+        }
+      }
+    },
+    "/inspirations": {
+      "get": {
+        "tags": ["Inspiration"],
+        "summary": "获取灵感列表",
+        "description": "获取公开的灵感分享列表",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码",
+            "type": "integer"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页数量",
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/InspirationListResponse"
+            }
+          }
+        }
+      }
+    },
+    "/inspirations/{shareID}": {
+      "get": {
+        "tags": ["Inspiration"],
+        "summary": "获取灵感详情",
+        "description": "获取单个灵感分享的详细信息",
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "shareID",
+            "in": "path",
+            "description": "分享ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/InspirationResponse"
+            }
+          },
+          "404": {
+            "description": "未找到",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/inspirations/{shareID}/like": {
+      "post": {
+        "tags": ["Inspiration"],
+        "summary": "点赞灵感",
+        "description": "点赞指定的灵感分享",
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "parameters": [
+          {
+            "name": "shareID",
+            "in": "path",
+            "description": "分享ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Inspiration"],
+        "summary": "取消点赞",
+        "description": "取消对灵感分享的点赞",
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "parameters": [
+          {
+            "name": "shareID",
+            "in": "path",
+            "description": "分享ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    },
+    "/generations": {
+      "get": {
+        "tags": ["Generation"],
+        "summary": "获取生成历史",
+        "description": "获取用户的生成历史记录",
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码",
+            "type": "integer"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页数量",
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/GenerationListResponse"
+            }
+          }
+        }
+      }
+    },
+    "/generations/{id}": {
+      "get": {
+        "tags": ["Generation"],
+        "summary": "获取生成详情",
+        "description": "获取单个生成任务的详细信息",
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "生成任务ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/GenerationResponse"
+            }
+          },
+          "404": {
+            "description": "未找到",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Generation"],
+        "summary": "删除生成记录",
+        "description": "删除指定的生成记录",
+        "produces": ["application/json"],
+        "security": [{"Bearer": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "生成任务ID",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    },
+    "/sync/status": {
+      "get": {
+        "tags": ["Sync"],
+        "summary": "获取同步状态",
+        "description": "获取模型同步的当前状态",
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/SyncStatusResponse"
+            }
+          }
+        }
+      }
+    },
+    "/sync/config": {
+      "get": {
+        "tags": ["Sync"],
+        "summary": "获取同步配置",
+        "description": "获取模型同步的配置信息",
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/SyncConfigResponse"
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Sync"],
+        "summary": "更新同步配置",
+        "description": "更新模型同步的配置",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "配置信息",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SyncConfigRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    },
+    "/sync/trigger": {
+      "post": {
+        "tags": ["Sync"],
+        "summary": "触发同步",
+        "description": "立即触发一次模型同步",
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    },
+    "/admin/login": {
+      "post": {
+        "tags": ["Admin"],
+        "summary": "管理员登录",
+        "description": "管理员账户登录",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "登录信息",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AdminLoginRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/AdminLoginResponse"
+            }
+          }
+        }
+      }
+    },
+    "/admin/stats": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "获取统计数据",
+        "description": "获取系统统计数据",
+        "produces": ["application/json"],
+        "security": [{"AdminToken": []}],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/AdminStatsResponse"
+            }
+          }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "获取用户列表",
+        "description": "获取所有用户列表",
+        "produces": ["application/json"],
+        "security": [{"AdminToken": []}],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码",
+            "type": "integer"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页数量",
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "schema": {
+              "$ref": "#/definitions/AdminUserListResponse"
+            }
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/ban": {
+      "post": {
+        "tags": ["Admin"],
+        "summary": "封禁用户",
+        "description": "封禁指定用户",
+        "produces": ["application/json"],
+        "security": [{"AdminToken": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "用户ID",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    },
+    "/admin/credits/grant": {
+      "post": {
+        "tags": ["Admin"],
+        "summary": "发放积分",
+        "description": "给用户发放积分",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "security": [{"AdminToken": []}],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "description": "发放信息",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/GrantCreditsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "HealthStatus": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "服务状态: healthy, degraded, unhealthy"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "检查时间"
+        },
+        "uptime": {
+          "type": "string",
+          "description": "服务运行时间"
+        },
+        "version": {
+          "type": "string",
+          "description": "服务版本"
+        },
+        "environment": {
+          "type": "string",
+          "description": "运行环境"
+        },
+        "system": {
+          "$ref": "#/definitions/SystemInfo"
+        },
+        "components": {
+          "$ref": "#/definitions/ComponentStatus"
+        }
+      }
+    },
+    "SystemInfo": {
+      "type": "object",
+      "properties": {
+        "go_version": {
+          "type": "string",
+          "description": "Go版本"
+        },
+        "os": {
+          "type": "string",
+          "description": "操作系统"
+        },
+        "arch": {
+          "type": "string",
+          "description": "架构"
+        },
+        "cpus": {
+          "type": "integer",
+          "description": "CPU核心数"
+        }
+      }
+    },
+    "ComponentStatus": {
+      "type": "object",
+      "properties": {
+        "database": {
+          "$ref": "#/definitions/DBStatus"
+        },
+        "providers": {
+          "$ref": "#/definitions/ProviderStatus"
+        },
+        "storage": {
+          "$ref": "#/definitions/StorageStatus"
+        }
+      }
+    },
+    "DBStatus": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "connected, disconnected"
+        },
+        "message": {
+          "type": "string",
+          "description": "状态消息"
+        },
+        "latency": {
+          "type": "string",
+          "description": "连接延迟"
+        }
+      }
+    },
+    "ProviderStatus": {
+      "type": "object",
+      "properties": {
+        "gemini": {
+          "type": "boolean",
+          "description": "Gemini可用"
+        },
+        "volcengine": {
+          "type": "boolean",
+          "description": "火山引擎可用"
+        },
+        "dashscope": {
+          "type": "boolean",
+          "description": "DashScope可用"
+        },
+        "video_enabled": {
+          "type": "boolean",
+          "description": "视频服务可用"
+        }
+      }
+    },
+    "StorageStatus": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "enabled, disabled, fallback"
+        }
+      }
+    },
+    "ModelInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "模型ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "模型名称"
+        },
+        "provider": {
+          "type": "string",
+          "description": "提供商"
+        },
+        "description": {
+          "type": "string",
+          "description": "描述"
+        },
+        "category": {
+          "type": "string",
+          "description": "分类"
+        },
+        "available": {
+          "type": "boolean",
+          "description": "是否可用"
+        }
+      }
+    },
+    "ModelListResponse": {
+      "type": "object",
+      "properties": {
+        "models": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ModelInfo"
+          }
+        }
+      }
+    },
+    "RegisterRequest": {
+      "type": "object",
+      "required": ["email", "password", "nickname"],
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "邮箱"
+        },
+        "password": {
+          "type": "string",
+          "description": "密码"
+        },
+        "nickname": {
+          "type": "string",
+          "description": "昵称"
+        }
+      }
+    },
+    "RegisterResponse": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/User"
+        },
+        "token": {
+          "type": "string",
+          "description": "访问令牌"
+        }
+      }
+    },
+    "LoginRequest": {
+      "type": "object",
+      "required": ["email", "password"],
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "邮箱"
+        },
+        "password": {
+          "type": "string",
+          "description": "密码"
+        }
+      }
+    },
+    "LoginResponse": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/User"
+        },
+        "token": {
+          "type": "string",
+          "description": "访问令牌"
+        }
+      }
+    },
+    "SendCodeRequest": {
+      "type": "object",
+      "required": ["email"],
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "邮箱"
+        },
+        "type": {
+          "type": "string",
+          "description": "类型: register, login, reset"
+        }
+      }
+    },
+    "ResetPasswordRequest": {
+      "type": "object",
+      "required": ["email", "code", "password"],
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "邮箱"
+        },
+        "code": {
+          "type": "string",
+          "description": "验证码"
+        },
+        "password": {
+          "type": "string",
+          "description": "新密码"
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "用户ID"
+        },
+        "email": {
+          "type": "string",
+          "description": "邮箱"
+        },
+        "nickname": {
+          "type": "string",
+          "description": "昵称"
+        },
+        "credits": {
+          "type": "integer",
+          "description": "积分"
+        },
+        "email_verified": {
+          "type": "boolean",
+          "description": "邮箱是否验证"
+        },
+        "status": {
+          "type": "string",
+          "description": "状态"
+        }
+      }
+    },
+    "UserResponse": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/User"
+        }
+      }
+    },
+    "RedeemRequest": {
+      "type": "object",
+      "required": ["key"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "激活码"
+        }
+      }
+    },
+    "GenerateRequest": {
+      "type": "object",
+      "required": ["prompt", "model"],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "提示词"
+        },
+        "model": {
+          "type": "string",
+          "description": "模型ID"
+        },
+        "resolution": {
+          "type": "string",
+          "description": "分辨率"
+        },
+        "ratio": {
+          "type": "string",
+          "description": "宽高比"
+        },
+        "duration": {
+          "type": "integer",
+          "description": "视频时长(秒)"
+        },
+        "generate_audio": {
+          "type": "boolean",
+          "description": "是否生成音频"
+        }
+      }
+    },
+    "GenerateResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "任务ID"
+        },
+        "type": {
+          "type": "string",
+          "description": "生成类型"
+        },
+        "status": {
+          "type": "string",
+          "description": "状态"
+        },
+        "image_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "图片URL列表"
+        },
+        "video_url": {
+          "type": "string",
+          "description": "视频URL"
+        }
+      }
+    },
+    "OptimizePromptRequest": {
+      "type": "object",
+      "required": ["prompt"],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "原始提示词"
+        },
+        "style": {
+          "type": "string",
+          "description": "风格"
+        }
+      }
+    },
+    "OptimizePromptResponse": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "优化后的提示词"
+        }
+      }
+    },
+    "ReversePromptRequest": {
+      "type": "object",
+      "required": ["image_url"],
+      "properties": {
+        "image_url": {
+          "type": "string",
+          "description": "图片URL"
+        }
+      }
+    },
+    "ReversePromptResponse": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "提取的提示词"
+        }
+      }
+    },
+    "Notification": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "通知ID"
+        },
+        "type": {
+          "type": "string",
+          "description": "通知类型"
+        },
+        "title": {
+          "type": "string",
+          "description": "标题"
+        },
+        "content": {
+          "type": "string",
+          "description": "内容"
+        },
+        "read": {
+          "type": "boolean",
+          "description": "是否已读"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "创建时间"
+        }
+      }
+    },
+    "NotificationListResponse": {
+      "type": "object",
+      "properties": {
+        "notifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Notification"
+          }
+        }
+      }
+    },
+    "Inspiration": {
+      "type": "object",
+      "properties": {
+        "share_id": {
+          "type": "string",
+          "description": "分享ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "标题"
+        },
+        "description": {
+          "type": "string",
+          "description": "描述"
+        },
+        "image_url": {
+          "type": "string",
+          "description": "图片URL"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "提示词"
+        },
+        "model": {
+          "type": "string",
+          "description": "使用的模型"
+        },
+        "likes": {
+          "type": "integer",
+          "description": "点赞数"
+        },
+        "liked": {
+          "type": "boolean",
+          "description": "当前用户是否已点赞"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "创建时间"
+        }
+      }
+    },
+    "InspirationListResponse": {
+      "type": "object",
+      "properties": {
+        "inspirations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Inspiration"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "description": "总数"
+        }
+      }
+    },
+    "InspirationResponse": {
+      "type": "object",
+      "properties": {
+        "inspiration": {
+          "$ref": "#/definitions/Inspiration"
+        }
+      }
+    },
+    "Generation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "生成ID"
+        },
+        "type": {
+          "type": "string",
+          "description": "类型: image, video"
+        },
+        "status": {
+          "type": "string",
+          "description": "状态: pending, processing, completed, failed"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "提示词"
+        },
+        "model": {
+          "type": "string",
+          "description": "模型ID"
+        },
+        "image_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "图片URL列表"
+        },
+        "video_url": {
+          "type": "string",
+          "description": "视频URL"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "创建时间"
+        }
+      }
+    },
+    "GenerationListResponse": {
+      "type": "object",
+      "properties": {
+        "generations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Generation"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "description": "总数"
+        }
+      }
+    },
+    "GenerationResponse": {
+      "type": "object",
+      "properties": {
+        "generation": {
+          "$ref": "#/definitions/Generation"
+        }
+      }
+    },
+    "SyncStatusResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "同步状态"
+        },
+        "last_sync": {
+          "type": "string",
+          "format": "date-time",
+          "description": "上次同步时间"
+        },
+        "next_sync": {
+          "type": "string",
+          "format": "date-time",
+          "description": "下次同步时间"
+        },
+        "success_count": {
+          "type": "integer",
+          "description": "成功同步次数"
+        },
+        "fail_count": {
+          "type": "integer",
+          "description": "失败次数"
+        }
+      }
+    },
+    "SyncConfigResponse": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "是否启用"
+        },
+        "interval_minutes": {
+          "type": "integer",
+          "description": "同步间隔(分钟)"
+        },
+        "remote_url": {
+          "type": "string",
+          "description": "远程服务器地址"
+        },
+        "encryption_enabled": {
+          "type": "boolean",
+          "description": "是否启用加密"
+        }
+      }
+    },
+    "SyncConfigRequest": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "是否启用"
+        },
+        "interval_minutes": {
+          "type": "integer",
+          "description": "同步间隔(分钟)"
+        },
+        "remote_url": {
+          "type": "string",
+          "description": "远程服务器地址"
+        },
+        "encryption_enabled": {
+          "type": "boolean",
+          "description": "是否启用加密"
+        }
+      }
+    },
+    "AdminLoginRequest": {
+      "type": "object",
+      "required": ["email", "password"],
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "管理员邮箱"
+        },
+        "password": {
+          "type": "string",
+          "description": "管理员密码"
+        }
+      }
+    },
+    "AdminLoginResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "description": "管理员令牌"
+        }
+      }
+    },
+    "AdminStatsResponse": {
+      "type": "object",
+      "properties": {
+        "total_users": {
+          "type": "integer",
+          "description": "总用户数"
+        },
+        "total_generations": {
+          "type": "integer",
+          "description": "总生成次数"
+        },
+        "total_credits_granted": {
+          "type": "integer",
+          "description": "发放积分总数"
+        },
+        "pending_reviews": {
+          "type": "integer",
+          "description": "待审核数量"
+        }
+      }
+    },
+    "AdminUser": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "用户ID"
+        },
+        "email": {
+          "type": "string",
+          "description": "邮箱"
+        },
+        "nickname": {
+          "type": "string",
+          "description": "昵称"
+        },
+        "credits": {
+          "type": "integer",
+          "description": "积分"
+        },
+        "status": {
+          "type": "string",
+          "description": "状态"
+        },
+        "role": {
+          "type": "string",
+          "description": "角色"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "创建时间"
+        }
+      }
+    },
+    "AdminUserListResponse": {
+      "type": "object",
+      "properties": {
+        "users": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AdminUser"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "description": "总数"
+        }
+      }
+    },
+    "GrantCreditsRequest": {
+      "type": "object",
+      "required": ["user_id", "amount"],
+      "properties": {
+        "user_id": {
+          "type": "integer",
+          "description": "用户ID"
+        },
+        "amount": {
+          "type": "integer",
+          "description": "积分数量"
+        },
+        "reason": {
+          "type": "string",
+          "description": "发放原因"
+        }
+      }
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "description": "错误码"
+        },
+        "message": {
+          "type": "string",
+          "description": "错误信息"
+        },
+        "detail": {
+          "type": "string",
+          "description": "错误详情"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "时间戳"
+        },
+        "path": {
+          "type": "string",
+          "description": "请求路径"
+        },
+        "request_id": {
+          "type": "string",
+          "description": "请求ID"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "description": "JWT令牌，格式: Bearer <token>"
+    },
+    "AdminToken": {
+      "type": "apiKey",
+      "name": "X-Admin-Token",
+      "in": "header",
+      "description": "管理员令牌"
+    }
+  }
+}
